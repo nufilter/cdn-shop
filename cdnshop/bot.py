@@ -1,7 +1,5 @@
 """ربات تلگرام: بخش مشتری و بخش مدیریت. هر کلیک = یک استیکر از پک ادمین + منوی تمیز پایین چت."""
 import html
-import json
-import secrets
 import threading
 import time
 import traceback
