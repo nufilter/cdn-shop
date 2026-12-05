@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>CDN Shop</title>
+<style>@font-face{font-family:Vazirmatn;src:url(/static/fonts/Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
+<style>
+:root{--bg:#0b1020;--card:#121a33;--line:#24305a;--txt:#e8ecff;--mut:#97a3d1;--acc:#5b8cff;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--vio:#a855f7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--txt);font-size:14.5px;padding-bottom:84px;min-height:100vh}
+header{padding:18px 16px 8px;display:flex;align-items:center;gap:10px}
+header .lg{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--vio));display:grid;place-items:center;font-size:19px}
+header b{font-size:17px}header small{display:block;color:var(--mut);font-size:12px}
+main{padding:6px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#6d28d9);border:0;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08);top:-80px;left:-50px}
+.hero .l{opacity:.85;font-size:13px}.hero .v{font-size:28px;font-weight:800;margin:6px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:13px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;color:#fff;background:#25336a}
+.btn.g{background:linear-gradient(135deg,#22c55e,#15803d)}.btn.r{background:linear-gradient(135deg,#ef4444,#b91c1c)}.btn.b{background:linear-gradient(135deg,#5b8cff,#3b5bdb)}.btn.w{width:100%;margin-top:10px}.btn.sm{padding:8px 12px;font-size:13px;font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--line);background:#0d1430;color:var(--txt);font:inherit;font-size:16px}
+.ltr{direction:ltr;text-align:center}
+label{display:block;color:var(--mut);font-size:13px;margin:12px 2px 6px}
+.svc{display:flex;gap:12px;align-items:center}.svc .ic{width:44px;height:44px;border-radius:13px;background:#1a2450;display:grid;place-items:center;font-size:21px;flex-shrink:0}
+.svc .d{flex:1;min-width:0}.svc .dm{direction:ltr;text-align:right;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;background:#1b2550}
+.pill.ok{background:rgba(34,197,94,.15);color:#4ade80}.pill.bad{background:rgba(239,68,68,.15);color:#f87171}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);gap:10px}.kv span:first-child{color:var(--mut)}.kv span:last-child{direction:ltr;text-align:left;word-break:break-all}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(14,21,48,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.tabs button i{font-style:normal;font-size:20px}.tabs button.on{color:var(--txt)}
+.opt{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:15px;margin-bottom:9px;cursor:pointer;background:#0f1632}
+.opt.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(91,140,255,.25)}
+.opt .t{flex:1}.opt small{display:block;color:var(--mut)}
+.msg{padding:11px 13px;border-radius:12px;font-size:13.5px;margin-top:10px}.msg.err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35)}.msg.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35)}
+.muted{color:var(--mut);font-size:12.5px;line-height:1.8}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:9px 13px;border-radius:12px;background:#18224a;border:1px solid var(--line);cursor:pointer}.chip.on{background:var(--acc)}
+.tut pre{background:#0a1026;padding:10px;border-radius:10px;direction:ltr;text-align:left;overflow:auto;font-size:12px}
+.tut code{background:#0a1026;padding:1px 6px;border-radius:6px;direction:ltr;unicode-bidi:embed}
+.tut img{max-width:100%;border-radius:12px;margin-bottom:10px}
+.chart{width:100%;height:160px}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<header><div class="lg">⚡️</div><div><b id="shop">CDN Shop</b><small id="sub">فروش CDN فستلی و کلودفرانت</small></div></header>
+<main id="main"></main>
+<nav class="tabs" id="tabs" style="display:none">
+ <button data-t="home"><i>🏠</i>خانه</button><button data-t="buy"><i>🚀</i>خرید</button><button data-t="wallet"><i>💰</i>کیف پول</button><button data-t="usage"><i>📊</i>مصرف</button><button data-t="tut"><i>📚</i>آموزش</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s);const fmt=n=>Math.round(Number(n||0)).toLocaleString('en-US');const T=mt=>fmt((mt||0)/1000)+' تومان';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GB=b=>{b=b||0;return b>=2**40?(b/2**40).toFixed(2)+' TB':b>=2**30?(b/2**30).toFixed(2)+' GB':b>=2**20?(b/2**20).toFixed(1)+' MB':(b/1024).toFixed(0)+' KB'};
+const en=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const KI={ws:'⚡️',xhttp:'🚀',cf:'☁️'};let ME=null,tab='home';
+let SES=null;try{SES=localStorage.getItem('ses')}catch(e){}
+async function api(p,b){const h={'X-Req':'1'};if(SES)h['X-Session']=SES;if(b!==undefined)h['Content-Type']='application/json';
+ const r=await fetch('/api/'+p,b!==undefined?{method:'POST',headers:h,body:JSON.stringify(b)}:{headers:h});if(r.status==401){showLogin();throw new Error('ورود لازم است')}
+ const j=await r.json();if(!r.ok)throw new Error(j.error||'خطا');return j}
+function msg(id,t,ok){const e=$(id);if(e){e.className='msg '+(ok?'ok':'err');e.textContent=t}}
+function showLogin(){$('#tabs').style.display='none';$('#main').innerHTML=`<div class="card"><h2 style="margin-top:0">👋 ورود</h2><p class="muted">آیدی عددی تلگرامت را وارد کن. یک پیام تأیید در ربات برایت می‌آید؛ «بله، وارد شو» را بزن.</p>
+ <label>آیدی عددی تلگرام</label><input id="tid" class="ltr" inputmode="numeric" placeholder="123456789"><div id="lm"></div><button class="btn g w" id="lgb">ارسال درخواست ورود</button>
+ <p class="muted">آیدی عددی را در ربات از «⚙️ تنظیمات» ببین.</p></div><div class="center"><a class="muted" href="/admin">ورود مدیر</a></div>`;
+ $('#lgb').onclick=async()=>{try{$('#lgb').disabled=true;const r=await api('app/login',{tg_id:en($('#tid').value)});msg('#lm','✅ پیام تأیید در ربات فرستاده شد؛ آنجا «بله، وارد شو» را بزن…',1);
+  if(r.bot)$('#lm').innerHTML+=` <a href="https://t.me/${r.bot}" style="color:#9ec1ff">باز کردن ربات</a>`;
+  const iv=setInterval(async()=>{try{const s=await api('app/login/'+r.token);if(s.ok){clearInterval(iv);SES=s.session;try{localStorage.setItem('ses',SES)}catch(e){}boot()}}catch(e){clearInterval(iv);msg('#lm',e.message);$('#lgb').disabled=false}},2500)}
+  catch(e){msg('#lm',e.message);$('#lgb').disabled=false}}}
+async function boot(){try{ME=await api('me')}catch(e){return}$('#shop').textContent=ME.shop;document.title=ME.shop;$('#sub').textContent=(ME.name||'')+' — '+ME.id;$('#tabs').style.display='flex';go(tab)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function go(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));window.scrollTo(0,0);V[t]()}
+const V={};
+V.home=async()=>{ME=await api('me');const hl=ME.hours_left;
+ $('#main').innerHTML=`<div class="card hero"><div class="l">موجودی کیف پول</div><div class="v">${T(ME.balance_mt)}</div><div class="l">${hl?'⏱ با مصرف فعلی حدود '+Math.round(hl)+' ساعت':'پرداخت فقط به اندازه مصرف'}</div>
+ <div class="btns" style="margin-top:12px;position:relative;z-index:1"><button class="btn g sm" onclick="go('wallet')">💳 شارژ</button><button class="btn sm" style="background:rgba(255,255,255,.15)" onclick="go('buy')">🚀 سرویس جدید</button>${ME.is_admin?'<a class="btn r sm" href="/admin">🛠 مدیریت</a>':''}</div></div>
+ <h3>📦 سرویس‌های من</h3>${ME.services.map(s=>`<div class="card svc" onclick="svc(${s.id})"><div class="ic">${KI[s.kind]}</div><div class="d"><b>#${s.id} ${esc(s.kind_title)}</b><div class="dm">${esc(s.domain||'')}</div><div class="muted">۲۴ساعت: ${GB(s.up24+s.down24)} • کل: ${GB(s.up+s.down)}</div></div><span class="pill ${s.status=='active'?'ok':'bad'}">${s.status_fa}</span></div>`).join('')||'<div class="card muted center">هنوز سرویسی نداری</div>'}
+ <button class="btn w" style="background:#1a2450" onclick="if(confirm('خروج؟')){SES=null;try{localStorage.removeItem('ses')}catch(e){};api('logout',{}).finally(showLogin)}">خروج</button>`};
+window.svc=id=>{const s=ME.services.find(x=>x.id==id);const front=s.kind=='cf'?ME.cf_front:(ME.fastly_front||s.domain);
+ $('#main').innerHTML=`<div class="card"><h3 style="margin-top:0">${KI[s.kind]} سرویس #${s.id}</h3><span class="pill ${s.status=='active'?'ok':'bad'}">${s.status_fa}</span>
+ <div class="kv"><span>دامین</span><span>${esc(s.domain)}</span></div><div class="kv"><span>مبدأ</span><span>${esc(s.origin)}</span></div>
+ <div class="kv"><span>۲۴ ساعت ⬆️/⬇️</span><span>${GB(s.up24)} / ${GB(s.down24)}</span></div><div class="kv"><span>کل مصرف</span><span>${GB(s.up+s.down)}</span></div><div class="kv"><span>هزینه تا الان</span><span>${T(s.cost_mt)}</span></div></div>
+ <div class="card"><b>⚙️ کانفیگ</b><div class="kv"><span>Address</span><span>${esc(front)}</span></div><div class="kv"><span>Port</span><span>443 (TLS)</span></div><div class="kv"><span>SNI / Host</span><span>${esc(s.domain)}</span></div><div class="kv"><span>نوع</span><span>VLESS + ${s.kind=='xhttp'?'XHTTP':'WebSocket'}</span></div>
+ <button class="btn b w" onclick="go('tut')">📚 آموزش تنظیم پنل</button></div>
+ <div class="card"><label>تغییر آی‌پی مبدأ (IP:PORT)</label><input id="no" class="ltr" placeholder="1.2.3.4:2000"><div id="sm"></div>
+ <div class="btns" style="margin-top:10px"><button class="btn b sm" onclick="sact(${id},'origin')">تغییر مبدأ</button>${s.status=='active'?`<button class="btn sm" onclick="sact(${id},'pause')">⏸ توقف</button>`:s.paused_by=='user'?`<button class="btn g sm" onclick="sact(${id},'resume')">▶️ روشن</button>`:''}<button class="btn r sm" onclick="if(confirm('حذف شود؟'))sact(${id},'delete')">🗑 حذف</button></div></div>
+ <button class="btn w" style="background:#1a2450" onclick="go('home')">🔙 بازگشت</button>`};
+window.sact=async(id,a)=>{try{await api('me/service/'+id+'/'+a,a=='origin'?{origin:en($('#no').value)}:{});ME=await api('me');a=='delete'?go('home'):svc(id)}catch(e){msg('#sm',e.message)}};
+V.buy=()=>{let k=null;$('#main').innerHTML=`<div class="card"><h3 style="margin-top:0">🚀 سرویس جدید</h3>${Object.entries(ME.kinds).map(([kk,t])=>`<div class="opt" data-k="${kk}"><span style="font-size:24px">${KI[kk]}</span><div class="t"><b>${t}</b><small>${fmt(ME.prices[kk])} تومان / گیگ</small></div></div>`).join('')}
+ <label>آی‌پی و پورت سرورت (فقط IP — Aeza قبول نیست)</label><input id="org" class="ltr" placeholder="65.21.10.5:2000"><div id="bm"></div><button class="btn g w" id="bb">✅ ساخت سرویس</button>
+ <p class="muted">روی همین پورت یک اینباند VLESS بدون TLS (WS یا XHTTP) داشته باش. دامین سرویس خودکار ساخته می‌شود و هزینه فقط به اندازه مصرف کم می‌شود.</p></div>`;
+ document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{k=o.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x==o))});
+ $('#bb').onclick=async()=>{if(!k)return msg('#bm','نوع سرویس را انتخاب کن');$('#bb').disabled=true;$('#bb').textContent='⏳ در حال ساخت…';
+  try{const s=await api('me/buy',{kind:k,origin:en($('#org').value)});ME=await api('me');svc(s.id)}catch(e){msg('#bm',e.message);$('#bb').disabled=false;$('#bb').textContent='✅ ساخت سرویس'}}};
+V.wallet=async()=>{let amt=null,m=null;const tx=await api('me/tx');
+ $('#main').innerHTML=`<div class="card hero"><div class="l">موجودی</div><div class="v">${T(ME.balance_mt)}</div></div>
+ <div class="card"><b>💳 شارژ کیف پول</b><label>مبلغ (تومان)</label><div class="chips">${(ME.presets||[]).map(p=>`<span class="chip" data-a="${p}">${fmt(p)}</span>`).join('')}</div><input id="am" class="ltr" inputmode="numeric" placeholder="یا مبلغ دلخواه" style="margin-top:8px">
+ <label>روش پرداخت</label>${Object.entries(ME.methods).map(([k,t])=>`<div class="opt" data-m="${k}"><div class="t"><b>${t}</b></div></div>`).join('')||'<p class=muted>روش پرداختی فعال نیست</p>'}<div id="wm"></div><button class="btn g w" id="pb">ادامه پرداخت</button></div><div id="inv"></div>
+ <div class="card"><b>🧾 تراکنش‌ها</b>${tx.slice(0,30).map(t=>`<div class="kv"><span>${esc(t.note||t.kind)}<br><small class=muted>${new Date(t.created*1000).toLocaleString('fa-IR',{timeZone:'Asia/Tehran'})}</small></span><span style="color:${t.amount>0?'#4ade80':'#f87171'}">${T(t.amount)}</span></div>`).join('')||'<p class=muted>—</p>'}</div>`;
+ document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('#am').value=c.dataset.a;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x==c))});
+ document.querySelectorAll('[data-m]').forEach(o=>o.onclick=()=>{m=o.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x==o))});
+ $('#pb').onclick=async()=>{const a=+en($('#am').value);if(!a)return msg('#wm','مبلغ را وارد کن');if(!m)return msg('#wm','روش پرداخت را انتخاب کن');
+  try{const r=await api('me/topup',{amount:a,method:m});if(m=='card'){location.href=r.pay_url;return}if(m=='tronado'){location.href=r.url;return}
+   const d=r.data;$('#inv').innerHTML=`<div class="card"><b>فاکتور #${r.id}</b><div class="kv"><span>شبکه</span><span>${esc(d.net)}</span></div><div class="kv"><span>مقدار دقیق</span><span>${d.qty} ${String(d.coin).toUpperCase()}</span></div><div class="kv"><span>آدرس</span><span>${esc(d.address)}</span></div>${d.memo?`<div class="kv"><span>میمو (اجباری)</span><span>${esc(d.memo)}</span></div>`:''}
+   <button class="btn sm" onclick="navigator.clipboard.writeText('${esc(d.address)}')">📋 کپی آدرس</button>${m!='ton'?'<label>هش تراکنش (TxID)</label><input id="txid" class="ltr">':''}<div id="vm"></div><button class="btn g w" onclick="vf(${r.id})">✅ پرداخت کردم</button></div>`;$('#inv').scrollIntoView({behavior:'smooth'})}
+  catch(e){msg('#wm',e.message)}}};
+window.vf=async id=>{try{const r=await api('me/invoice/'+id+'/verify',{txid:$('#txid')?$('#txid').value.trim():''});msg('#vm','✅ '+fmt(r.credited)+' تومان شارژ شد',1);ME=await api('me')}catch(e){msg('#vm',e.message)}};
+V.usage=async()=>{const rows=await api('me/usage');const days={};rows.forEach(r=>{(days[r.day]=days[r.day]||{b:0,c:0});days[r.day].b+=r.up+r.down;days[r.day].c+=r.cost_mt});
+ const ks=Object.keys(days).sort();const mx=Math.max(1,...ks.map(k=>days[k].b));const W=340,H=160,bw=W/Math.max(ks.length,1)*.65;
+ const bars=ks.map((k,i)=>{const h=days[k].b/mx*(H-30);const x=i*W/ks.length+4;return `<rect x="${x}" y="${H-18-h}" width="${bw}" height="${h}" rx="4" fill="url(#g)"/><text x="${x+bw/2}" y="${H-4}" font-size="9" fill="#97a3d1" text-anchor="middle">${new Date(k*1000).toLocaleDateString('fa-IR',{day:'numeric',month:'numeric'})}</text>`}).join('');
+ $('#main').innerHTML=`<div class="card"><b>📊 مصرف ۱۴ روز اخیر</b><svg class="chart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#5b8cff"/></linearGradient></defs>${bars}</svg>
+ ${ks.slice().reverse().map(k=>`<div class="kv"><span>${new Date(k*1000).toLocaleDateString('fa-IR')}</span><span>${GB(days[k].b)} — ${T(days[k].c)}</span></div>`).join('')||'<p class=muted>هنوز مصرفی ثبت نشده</p>'}
+ <p class="muted">اعداد ساعت‌به‌ساعت از خود فستلی/AWS خوانده می‌شود. اگر عدد یک ساعت بعداً اصلاح شود، اختلافش خودکار برگشت یا کسر می‌شود.</p>
+ <button class="btn b w" onclick="dl()">📥 دانلود ریز ساعتی (CSV)</button></div>`};
+window.dl=()=>{location.href='/api/me/usage.csv'+(SES?'?s='+encodeURIComponent(SES):'')};
+let TUT=null;V.tut=async(p,k)=>{TUT=TUT||await api('me/tutorials');const panels=[...new Map(TUT.map(t=>[t.panel,t.panel_title]))];
+ if(!p){$('#main').innerHTML=`<div class="card"><b>📚 آموزش — پنلت را انتخاب کن</b>${panels.map(([pp,t])=>`<div class="opt" onclick="V.tut('${pp}')"><span style="font-size:22px">📘</span><div class="t"><b>${t}</b></div></div>`).join('')}</div>`;return}
+ if(!k){$('#main').innerHTML=`<div class="card"><b>📘 ${panels.find(x=>x[0]==p)[1]}</b>${TUT.filter(t=>t.panel==p).map(t=>`<div class="opt" onclick="V.tut('${p}','${t.kind}')"><span style="font-size:22px">${KI[t.kind]}</span><div class="t"><b>${t.kind_title}</b></div></div>`).join('')}<button class="btn w" style="background:#1a2450" onclick="V.tut()">🔙</button></div>`;return}
+ const t=TUT.find(x=>x.panel==p&&x.kind==k);$('#main').innerHTML=`<div class="card tut">${t.image?`<img src="${t.image}">`:''}${t.html.replace(/\n/g,'<br>').replace(/<pre><br>/g,'<pre>').replace(/(<pre>[\s\S]*?<\/pre>)/g,m=>m.replace(/<br>/g,'\n'))}<button class="btn w" style="background:#1a2450" onclick="V.tut('${p}')">🔙</button></div>`};
+boot();
+</script>
+</body>
+</html>

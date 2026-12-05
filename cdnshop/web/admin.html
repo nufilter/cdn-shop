@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>پنل مدیریت</title>
+<style>@font-face{font-family:Vazirmatn;src:url(/static/fonts/Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
+<style>
+:root{--bg:#0a0f1e;--side:#0e1530;--card:#111a36;--line:#22305c;--txt:#e9edff;--mut:#93a0cf;--acc:#5b8cff;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--vio:#a855f7}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+a{color:var(--acc)}
+.app{display:flex;min-height:100vh}
+nav{width:230px;background:var(--side);border-left:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+nav .brand{display:flex;gap:10px;align-items:center;padding:4px 8px 16px;font-weight:800;font-size:16px}
+nav .brand i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--vio));display:grid;place-items:center;font-style:normal}
+nav button{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;color:var(--mut);font:inherit;padding:11px 12px;border-radius:12px;cursor:pointer;text-align:right;margin-bottom:2px}
+nav button.on,nav button:hover{background:#18234a;color:var(--txt)}
+nav .badge{margin-right:auto;background:var(--bad);color:#fff;border-radius:20px;padding:0 7px;font-size:11px}
+main{flex:1;padding:22px;max-width:1300px;min-width:0}
+h1{font-size:20px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.stat .l{color:var(--mut);font-size:12.5px}.stat .v{font-size:22px;font-weight:800;margin-top:6px}
+.stat .ic{float:left;font-size:22px;opacity:.9}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{color:var(--mut);font-weight:600}
+.tw{overflow:auto}
+.btn{border:0;border-radius:10px;padding:8px 13px;font:inherit;font-size:13px;cursor:pointer;color:#fff;background:#25336a;margin:2px}
+.btn.g{background:linear-gradient(135deg,#22c55e,#15803d)}.btn.r{background:linear-gradient(135deg,#ef4444,#b91c1c)}.btn.b{background:linear-gradient(135deg,#5b8cff,#3b5bdb)}.btn.y{background:linear-gradient(135deg,#f59e0b,#b45309)}
+input,select,textarea{background:#0c1430;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:inherit;width:100%}
+textarea{min-height:90px;direction:rtl}
+.ltr{direction:ltr;text-align:left}
+label{display:block;color:var(--mut);font-size:12.5px;margin:10px 2px 5px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;background:#1b2550}
+.pill.ok{background:rgba(34,197,94,.15);color:#4ade80}.pill.bad{background:rgba(239,68,68,.15);color:#f87171}.pill.warn{background:rgba(245,158,11,.15);color:#fbbf24}
+.chart{width:100%;height:190px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:5px}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.sw{position:relative;width:44px;height:24px;flex-shrink:0}.sw input{display:none}.sw span{position:absolute;inset:0;background:#2a365f;border-radius:20px;transition:.2s;cursor:pointer}.sw span:before{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;right:3px;transition:.2s}.sw input:checked+span{background:var(--ok)}.sw input:checked+span:before{right:23px}
+.login{max-width:360px;margin:12vh auto}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b2550;border:1px solid var(--line);padding:11px 18px;border-radius:12px;display:none;z-index:9}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:8;padding:14px}
+.modal.on{display:flex}.modal .card{max-width:640px;width:100%;max-height:90vh;overflow:auto}
+.msgs{max-height:50vh;overflow:auto}.m{padding:9px 12px;border-radius:12px;margin:6px 0;background:#18224a;white-space:pre-wrap}.m.a{background:#173b2c}
+.muted{color:var(--mut);font-size:12.5px}
+.tutimg{max-width:100%;border-radius:10px;margin-top:8px}
+@media(max-width:860px){.app{flex-direction:column}nav{width:100%;height:auto;position:sticky;top:0;z-index:5;display:flex;overflow-x:auto;padding:8px;border-left:0;border-bottom:1px solid var(--line)}nav .brand{display:none}nav button{width:auto;white-space:nowrap;flex-shrink:0}main{padding:14px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="card" id="mbody"></div></div>
+<script>
+const $=s=>document.querySelector(s);const fmt=n=>Math.round(Number(n||0)).toLocaleString('en-US');
+const T=mt=>fmt((mt||0)/1000)+' ت';const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GB=b=>{b=b||0;return b>=2**40?(b/2**40).toFixed(2)+' TB':b>=2**30?(b/2**30).toFixed(2)+' GB':b>=2**20?(b/2**20).toFixed(1)+' MB':(b/1024).toFixed(0)+' KB'};
+const D=t=>t?new Date(t*1000).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const KT={ws:'⚡️ Fastly WS',xhttp:'🚀 Fastly XHTTP',cf:'☁️ CloudFront'};
+const IS={pending:'⏳ در انتظار',card_shown:'⏳ کارت نمایش داده شد',review:'🔎 بررسی',paid:'✅ پرداخت',rejected:'❌ رد',expired:'⌛️ منقضی'};
+const MT={card:'💳 کارت',tronado:'🟠 ترونادو',bep20:'💵 BEP20',trc20:'💵 TRC20',trx:'🔺 TRX',ton:'💎 TON'};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+async function api(p,b){const r=await fetch('/api/admin/'+p,b!==undefined?{method:'POST',headers:{'Content-Type':'application/json','X-Req':'1'},body:JSON.stringify(b)}:{credentials:'same-origin'});
+ if(r.status==401){login();throw new Error('ورود لازم است')}const j=await r.json();if(!r.ok){toast('❌ '+(j.error||'خطا'));throw new Error(j.error)}return j}
+function modal(h){$('#mbody').innerHTML=h;$('#modal').classList.add('on')}function close_(){$('#modal').classList.remove('on')}
+$('#modal').onclick=e=>{if(e.target.id=='modal')close_()};
+function login(){$('#root').innerHTML=`<div class="card login"><h1>🔐 ورود مدیر</h1><label>رمز عبور</label><input type="password" id="pw" class="ltr"><button class="btn g" style="width:100%;padding:12px;margin-top:14px" id="lg">ورود</button><p class="muted">یا از ربات: پنل مدیریت ← ورود به پنل وب</p></div>`;
+ $('#lg').onclick=async()=>{try{await api('login',{password:$('#pw').value});boot()}catch(e){}};$('#pw').onkeydown=e=>{if(e.key=='Enter')$('#lg').click()}}
+const TABS=[['dash','📊 داشبورد'],['pays','🧾 پرداخت‌ها'],['users','👥 کاربران'],['svcs','📦 سرویس‌ها'],['accs','🔑 اکانت‌ها'],['tks','🎫 تیکت‌ها'],['tuts','📚 آموزش‌ها'],['set','⚙️ تنظیمات'],['pay','💳 درگاه‌ها'],['bc','📣 پیام همگانی'],['app','📱 اپ اندروید']];
+let cur='dash',st=null;
+async function boot(){try{st=await api('stats')}catch(e){return}
+ $('#root').innerHTML=`<div class="app"><nav><div class="brand"><i>⚡️</i>پنل مدیریت</div>${TABS.map(([k,t])=>`<button data-k="${k}">${t}${k=='pays'&&st.pending?`<span class="badge">${st.pending}</span>`:''}${k=='tks'&&st.tickets?`<span class="badge">${st.tickets}</span>`:''}</button>`).join('')}</nav><main id="main"></main></div>`;
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.k));go(cur)}
+function go(k){cur=k;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));(V[k])()}
+function bars(days,series,colors,fmtv){const W=700,H=190,P=24,n=days.length,bw=(W-P*2)/n*.7;let max=1;days.forEach(d=>{const s=series.reduce((a,f)=>a+f(d),0);max=Math.max(max,s)});
+ let g='';days.forEach((d,i)=>{let y=H-P;const x=P+i*(W-P*2)/n;series.forEach((f,j)=>{const h=(f(d)/max)*(H-P*2);y-=h;g+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="3" fill="${colors[j]}"><title>${fmtv(f(d))}</title></rect>`});
+ g+=`<text x="${x+bw/2}" y="${H-6}" font-size="10" fill="#93a0cf" text-anchor="middle">${new Date(d.day*1000).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran',day:'numeric',month:'numeric'})}</text>`});
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg>`}
+const V={};
+V.dash=async()=>{st=await api('stats');const d=st.days,today=d[d.length-1];const sum=(f)=>d.reduce((a,x)=>a+f(x),0);
+ $('#main').innerHTML=`<h1>📊 داشبورد</h1><div class="grid">
+ ${[['💰','واریز امروز',T(today.revenue_mt)],['📈','واریز ۱۴ روز',T(sum(x=>x.revenue_mt))],['🔻','مصرف امروز',T(today.usage_mt)],['📶','ترافیک امروز',GB(Object.values(today.traffic).reduce((a,b)=>a+b,0))],['👥','کاربران',fmt(st.users)],['🟢','سرویس فعال',fmt(st.active)],['🔴','قطع/متوقف',fmt(st.suspended)],['👛','جمع کیف‌ها',T(st.wallets_mt)]].map(([i,l,v])=>`<div class="card stat"><span class="ic">${i}</span><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
+ <div class="row"><div class="card"><b>💰 واریز روزانه</b>${bars(d,[x=>x.revenue_mt/1000],['#22c55e'],v=>fmt(v)+' ت')}</div>
+ <div class="card"><b>📶 ترافیک روزانه</b>${bars(d,[x=>x.traffic.ws||0,x=>x.traffic.xhttp||0,x=>x.traffic.cf||0],['#5b8cff','#a855f7','#f59e0b'],GB)}<div class="legend"><span><i style="background:#5b8cff"></i>WS</span><span><i style="background:#a855f7"></i>XHTTP</span><span><i style="background:#f59e0b"></i>CloudFront</span></div></div></div>
+ <div class="row"><div class="card"><b>🏆 پرمصرف‌ترین‌ها (۷ روز)</b><div class="tw"><table><tr><th>کاربر</th><th>ترافیک</th></tr>${st.top.map(t=>`<tr><td><a href="#" onclick="userView(${t.user_id});return false">${esc(t.name||t.username||t.user_id)}</a></td><td>${GB(t.b)}</td></tr>`).join('')||'<tr><td colspan=2 class=muted>—</td></tr>'}</table></div></div>
+ <div class="card"><b>🔑 اکانت‌ها</b><div class="tw"><table>${st.accounts.map(a=>`<tr><td>${a.provider} #${a.id}</td><td>${esc(a.label)}</td><td>${a.used}/${a.cap}</td><td><span class="pill ${a.status=='ok'?'ok':'bad'}">${a.status}</span></td></tr>`).join('')||'<tr><td class=muted>هنوز اکانتی اضافه نشده</td></tr>'}</table></div></div></div>
+ <div class="card"><b>📝 رویدادها</b><div class="tw"><table>${st.events.map(e=>`<tr><td class="muted" style="white-space:nowrap">${D(e.created)}</td><td><span class="pill ${e.level=='error'?'bad':e.level=='warn'?'warn':''}">${e.level}</span></td><td>${esc(e.text)}</td></tr>`).join('')}</table></div></div>`};
+V.pays=async(s='review')=>{const rows=await api('invoices'+(s?'?status='+s:''));
+ $('#main').innerHTML=`<h1>🧾 پرداخت‌ها</h1><div class="card">${['review','paid','pending','card_shown','rejected',''].map(x=>`<button class="btn ${x==s?'b':''}" onclick="V.pays('${x}')">${x?IS[x]:'همه'}</button>`).join('')}</div>
+ <div class="card tw"><table><tr><th>#</th><th>کاربر</th><th>مبلغ</th><th>روش</th><th>وضعیت</th><th>جزئیات</th><th>زمان</th><th></th></tr>
+ ${rows.map(r=>{const d=r.data||{};return `<tr><td>${r.id}</td><td><a href="#" onclick="userView(${r.user_id});return false">${r.user_id}</a></td><td>${fmt(d.pay_amount||r.amount)}${r.credited?'<div class=muted>شارژ: '+T(r.credited)+'</div>':''}</td><td>${MT[r.method]}</td><td>${IS[r.status]||r.status}</td>
+ <td class="muted">${d.payer_name?esc(d.payer_name)+'<br><span class=ltr>'+esc(d.payer_card)+'</span>':''}${d.card?'<br>→ '+esc(d.card.number):''}${d.tracking?'<br>پیگیری: '+esc(d.tracking):''}${d.txid?'<br><span class=ltr>'+esc(String(d.txid).slice(0,18))+'…</span>':''}${d.qty?'<br>'+d.qty+' '+String(d.coin||'').toUpperCase():''}</td><td class=muted>${D(r.created)}</td>
+ <td>${r.has_receipt?`<button class="btn" onclick="rc(${r.id})">🖼 رسید</button>`:''}${['review','card_shown','pending'].includes(r.status)?`<button class="btn g" onclick="ap(${r.id})">تأیید</button><button class="btn r" onclick="rj(${r.id})">رد</button>`:''}</td></tr>`}).join('')}</table></div>`};
+window.rc=id=>modal(`<img src="/api/admin/receipt/${id}" style="max-width:100%;border-radius:12px"><button class="btn" onclick="close_()">بستن</button>`);
+window.ap=async id=>{const a=prompt('مبلغ شارژ (تومان) — خالی = مبلغ فاکتور');if(a===null)return;await api('invoice/'+id+'/approve',a?{amount:+a}:{});toast('✅ تأیید شد');V.pays('review')};
+window.rj=async id=>{const r=prompt('دلیل رد (اختیاری)');if(r===null)return;await api('invoice/'+id+'/reject',{reason:r});toast('رد شد');V.pays('review')};
+V.users=async(q='')=>{const rows=await api('users?q='+encodeURIComponent(q));
+ $('#main').innerHTML=`<h1>👥 کاربران</h1><div class="card"><input id="uq" placeholder="جستجو: آیدی، یوزرنیم، نام" value="${esc(q)}"></div><div class="card tw"><table><tr><th>آیدی</th><th>نام</th><th>موجودی</th><th>سرویس</th><th>عضویت</th><th></th></tr>
+ ${rows.map(u=>`<tr><td>${u.id}</td><td>${esc(u.name||'')} ${u.username?'@'+esc(u.username):''} ${u.banned?'<span class="pill bad">بن</span>':''}</td><td>${T(u.balance)}</td><td>${u.services}</td><td class=muted>${D(u.joined)}</td><td><button class="btn b" onclick="userView(${u.id})">مدیریت</button></td></tr>`).join('')}</table></div>`;
+ $('#uq').onkeydown=e=>{if(e.key=='Enter')V.users($('#uq').value)}};
+window.userView=async id=>{const j=await api('user/'+id),u=j.user;
+ modal(`<h1>👤 ${esc(u.name||'')} ${u.username?'@'+esc(u.username):''}</h1><p>آیدی: <b>${u.id}</b> | موجودی: <b>${T(u.balance)}</b> ${u.banned?'<span class="pill bad">بن</span>':''}</p>
+ <div class="row"><div><label>مبلغ (تومان، منفی = کسر)</label><input id="ba" class="ltr" inputmode="numeric"></div><div><label>توضیح</label><input id="bn"></div></div>
+ <button class="btn g" onclick="bal(${u.id})">اعمال موجودی</button><button class="btn r" onclick="ban(${u.id})">${u.banned?'آزاد کردن':'بن'}</button><button class="btn b" onclick="pm(${u.id})">پیام</button>
+ <h3>📦 سرویس‌ها</h3><div class="tw"><table>${j.services.map(s=>`<tr><td>#${s.id}</td><td>${KT[s.kind]}</td><td class=ltr>${esc(s.domain||'')}</td><td>${s.status_fa}</td><td>${GB(s.up+s.down)}</td></tr>`).join('')||'<tr><td class=muted>—</td></tr>'}</table></div>
+ <h3>🧾 تراکنش‌ها</h3><div class="tw"><table>${j.tx.map(t=>`<tr><td class=muted>${D(t.created)}</td><td style="color:${t.amount>0?'#4ade80':'#f87171'}">${T(t.amount)}</td><td>${esc(t.note||t.kind)}</td><td class=muted>${T(t.balance_after)}</td></tr>`).join('')}</table></div><button class="btn" onclick="close_()">بستن</button>`)};
+window.bal=async id=>{const a=+($('#ba').value||0);if(!a)return;await api('user/'+id+'/balance',{amount:a,note:$('#bn').value});toast('✅ اعمال شد');userView(id)};
+window.ban=async id=>{await api('user/'+id+'/ban',{});userView(id)};
+window.pm=async id=>{const t=prompt('متن پیام');if(t){await api('user/'+id+'/message',{text:t});toast('ارسال شد')}};
+V.svcs=async(s='')=>{const rows=await api('services'+(s?'?status='+s:''));
+ $('#main').innerHTML=`<h1>📦 سرویس‌ها</h1><div class="card">${[['','همه'],['active','فعال'],['suspended','قطع موجودی'],['paused','متوقف'],['error','خطا']].map(([k,t])=>`<button class="btn ${k==s?'b':''}" onclick="V.svcs('${k}')">${t}</button>`).join('')}</div>
+ <div class="card tw"><table><tr><th>#</th><th>کاربر</th><th>نوع</th><th>دامین</th><th>مبدأ</th><th>وضعیت</th><th>۲۴ساعت</th><th>کل</th><th>هزینه</th><th>اکانت</th><th></th></tr>
+ ${rows.map(r=>`<tr><td>${r.id}</td><td><a href="#" onclick="userView(${r.user_id});return false">${r.user_id}</a></td><td>${KT[r.kind]}</td><td class=ltr>${esc(r.domain||'')}</td><td class=ltr>${esc(r.origin)}</td><td>${r.status_fa}${r.error?'<div class=muted title="'+esc(r.error)+'">⚠️ خطا</div>':''}</td><td>${GB(r.up24+r.down24)}</td><td>${GB(r.up+r.down)}</td><td>${T(r.cost_mt)}</td><td>#${r.account_id||'-'}</td>
+ <td><button class="btn" onclick="sa(${r.id},'poll')">🔄</button>${r.status=='active'?`<button class="btn y" onclick="sa(${r.id},'suspend')">قطع</button>`:`<button class="btn g" onclick="sa(${r.id},'resume')">وصل</button>`}<button class="btn r" onclick="if(confirm('حذف؟'))sa(${r.id},'delete')">حذف</button></td></tr>`).join('')}</table></div>`};
+window.sa=async(id,a)=>{await api('service/'+id+'/'+a,{});toast('✅ انجام شد');V.svcs()};
+V.accs=async()=>{const rows=await api('accounts');
+ $('#main').innerHTML=`<h1>🔑 اکانت‌های فستلی و AWS</h1><div class="row">
+ <div class="card"><b>➕ فستلی</b><p class="muted">توکن API (دسترسی Engineer/Global). چند توکن = هر خط یکی. ربات خودش تست، ذخیره و پخش سرویس‌ها را انجام می‌دهد.</p><textarea id="ft" class="ltr" placeholder="fastly token"></textarea><button class="btn g" onclick="addF()">افزودن و تست</button></div>
+ <div class="card"><b>➕ AWS CloudFront</b><p class="muted">هر خط: <code>ACCESS_KEY_ID SECRET</code> — دسترسی CloudFrontFullAccess + CloudWatchReadOnlyAccess</p><textarea id="at" class="ltr" placeholder="AKIA... secret..."></textarea><button class="btn g" onclick="addA()">افزودن و تست</button></div></div>
+ <div class="card tw"><table><tr><th>#</th><th>نوع</th><th>نام</th><th>کلید</th><th>سرویس‌ها</th><th>وضعیت</th><th>خطا</th><th></th></tr>
+ ${rows.map(a=>`<tr><td>${a.id}</td><td>${a.provider=='fastly'?'⚡️ Fastly':'☁️ AWS'}</td><td>${esc(a.label)}</td><td class=ltr>…${esc(a.key_tail)}</td><td>${a.used}/${a.cap}</td><td><span class="pill ${a.status=='ok'?'ok':a.status=='disabled'?'':'bad'}">${a.status}</span></td><td class="muted" style="max-width:220px">${esc((a.last_error||'').slice(0,120))}</td>
+ <td><button class="btn b" onclick="aa(${a.id},'test')">تست</button><button class="btn" onclick="aa(${a.id},'toggle')">فعال/غیرفعال</button><button class="btn" onclick="amax(${a.id},${a.max_services||0})">ظرفیت</button><button class="btn y" onclick="aa(${a.id},'migrate')">انتقال</button><button class="btn r" onclick="if(confirm('حذف؟'))aa(${a.id},'delete')">حذف</button></td></tr>`).join('')}</table></div>`};
+window.addF=async()=>{const r=await api('accounts',{provider:'fastly',token:$('#ft').value});toast(r.map(x=>x.ok?'✅ #'+x.id:'❌ '+x.error).join(' | '));V.accs()};
+window.addA=async()=>{const r=await api('accounts',{provider:'aws',keys:$('#at').value});toast(r.map(x=>x.ok?'✅ #'+x.id:'❌ '+x.error).join(' | '));V.accs()};
+window.aa=async(id,a)=>{const r=await api('account/'+id+'/'+a,{});if(a=='test')toast(r.ok?'✅ سالم':'❌ '+r.error);else if(a=='migrate')toast('🔄 '+r.moved+' سرویس منتقل شد');else toast('✅');V.accs()};
+window.amax=async(id,v)=>{const m=prompt('حداکثر سرویس روی این اکانت (0 = پیش‌فرض)',v);if(m===null)return;await api('account/'+id+'/edit',{max_services:+m});V.accs()};
+V.tks=async(s='open')=>{const rows=await api('tickets?status='+s);
+ $('#main').innerHTML=`<h1>🎫 تیکت‌ها</h1><div class="card">${[['open','باز'],['answered','پاسخ‌داده'],['closed','بسته'],['all','همه']].map(([k,t])=>`<button class="btn ${k==s?'b':''}" onclick="V.tks('${k}')">${t}</button>`).join('')}</div>
+ <div class="card tw"><table><tr><th>#</th><th>کاربر</th><th>موضوع</th><th>وضعیت</th><th>بروزرسانی</th><th></th></tr>${rows.map(t=>`<tr><td>${t.id}</td><td>${esc(t.name||'')} ${t.username?'@'+esc(t.username):''}</td><td>${esc(t.subject)}</td><td>${t.status}</td><td class=muted>${D(t.updated)}</td><td><button class="btn b" onclick="tkv(${t.id})">باز کردن</button></td></tr>`).join('')}</table></div>`};
+window.tkv=async id=>{const j=await api('ticket/'+id);modal(`<h1>🎫 تیکت #${id}</h1><div class="msgs">${j.msgs.map(m=>`<div class="m ${m.from_admin?'a':''}"><b>${m.from_admin?'👨‍💻 پشتیبانی':'👤 کاربر'}</b> <span class=muted>${D(m.created)}</span>${m.photo?' 🖼':''}\n${esc(m.text||'')}</div>`).join('')}</div>
+ <textarea id="tr" placeholder="پاسخ…"></textarea><button class="btn g" onclick="tkr(${id})">ارسال پاسخ</button><button class="btn r" onclick="tkc(${id})">بستن تیکت</button><button class="btn" onclick="close_()">بستن</button>`)};
+window.tkr=async id=>{await api('ticket/'+id+'/reply',{text:$('#tr').value});toast('ارسال شد');tkv(id)};
+window.tkc=async id=>{await api('ticket/'+id+'/close',{});close_();V.tks()};
+V.tuts=async()=>{const rows=await api('tutorials');
+ $('#main').innerHTML=`<h1>📚 آموزش‌ها</h1><p class="muted">متن (HTML تلگرام: &lt;b&gt;، &lt;code&gt;، &lt;pre&gt;) و عکس هر آموزش را می‌توانی عوض کنی.</p>${rows.map((t,i)=>`<div class="card"><b>${esc(t.panel_title)} — ${esc(t.kind_title)}</b> ${t.custom?'<span class="pill warn">ویرایش‌شده</span>':''}
+ <textarea id="tb${i}" style="min-height:160px">${esc(t.body)}</textarea>${t.image?`<img class="tutimg" src="${t.image}" style="max-height:220px">`:''}
+ <div><input type="file" id="ti${i}" accept="image/*" style="width:auto"><button class="btn g" onclick="tsave(${i},'${t.panel}','${t.kind}')">ذخیره</button><button class="btn" onclick="treset('${t.panel}','${t.kind}')">برگشت به پیش‌فرض</button></div></div>`).join('')}`};
+window.tsave=async(i,p,k)=>{const f=$('#ti'+i).files[0];let image=null;if(f)image=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});await api('tutorials',{panel:p,kind:k,body:$('#tb'+i).value,image});toast('✅ ذخیره شد')};
+window.treset=async(p,k)=>{await api('tutorials',{panel:p,kind:k,reset:true});V.tuts()};
+const F=(k,l,t='text',h='')=>`<div><label>${l}</label><input id="s_${k}" data-k="${k}" class="${t=='ltr'?'ltr':''}" ${t=='num'?'inputmode="numeric"':''}>${h?`<div class="muted">${h}</div>`:''}</div>`;
+const S=(k,l)=>`<div class="tog"><span>${l}</span><label class="sw"><input type="checkbox" data-k="${k}" id="s_${k}"><span></span></label></div>`;
+async function fill(){const s=await api('settings');document.querySelectorAll('[data-k]').forEach(e=>{const v=s[e.dataset.k];if(e.type=='checkbox')e.checked=!!v;else if(e.tagName=='SELECT')e.value=v;else e.value=Array.isArray(v)?v.join(', '):(v??'')});return s}
+async function saveAll(){const o={};document.querySelectorAll('[data-k]').forEach(e=>{o[e.dataset.k]=e.type=='checkbox'?e.checked:e.value});await api('settings',o);toast('✅ ذخیره شد')}
+V.set=async()=>{$('#main').innerHTML=`<h1>⚙️ تنظیمات</h1>
+ <div class="card"><b>💲 تعرفه (تومان به ازای هر گیگ)</b><div class="row">${F('price_ws','Fastly WebSocket','num')}${F('price_xhttp','Fastly XHTTP','num')}${F('price_cf','CloudFront','num')}</div>
+ <div class="row"><div><label>مبنای محاسبه</label><select data-k="count_mode" id="s_count_mode"><option value="both">آپلود + دانلود</option><option value="down">فقط دانلود</option></select></div>${F('poll_minutes','هر چند دقیقه آمار گرفته شود','num')}</div></div>
+ <div class="card"><b>🔔 هشدار و قطع</b><div class="row">${F('warn_levels','سطوح هشدار موجودی (تومان، با کاما)','ltr','مثلاً 50000, 20000, 5000')}${F('warn_hours','هشدار وقتی کمتر از این چند ساعت مانده','num')}${F('credit_limit','اعتبار منفی مجاز قبل از قطع (تومان)','num')}${F('min_balance_create','حداقل موجودی برای ساخت سرویس','num')}${F('max_services_user','حداکثر سرویس هر کاربر','num')}</div></div>
+ <div class="card"><b>🔒 محدودیت مبدأ (ضد Aeza)</b><div class="row">${F('blocked_asns','ASNهای ممنوع (با کاما)','ltr','پیش‌فرض Aeza: 210644, 216246')}${F('blocked_words','کلمات ممنوع در نام مالک IP','ltr','مثلاً aeza')}${F('blocked_cidrs','رنج‌های ممنوع (CIDR)','ltr')}${F('allowed_ports_cf','پورت‌های مجاز کلودفرانت','ltr')}</div>${S('guard_fail_closed','اگر مالک IP معلوم نشد، رد شود')}
+ <div class="row" style="margin-top:10px"><div><label>تست یک IP</label><input id="tip" class="ltr" placeholder="1.2.3.4"></div><div><label>&nbsp;</label><button class="btn b" onclick="testip()">بررسی</button> <span id="tipr" class="muted"></span></div></div></div>
+ <div class="card"><b>🌐 سرویس‌ها</b><div class="row">${F('fastly_max_services','حداکثر سرویس روی هر اکانت فستلی','num')}${F('fastly_front','آدرس پیشنهادی کانفیگ فستلی','ltr','IP یا دامین تمیز فستلی (اختیاری)')}${F('cf_front','آدرس پیشنهادی کانفیگ کلودفرانت','ltr')}</div>${S('auto_migrate','انتقال خودکار سرویس‌ها وقتی اکانت بن شد')}</div>
+ <div class="card"><b>🤖 ربات</b><div class="row">${F('shop_name','نام فروشگاه')}${F('support_username','یوزرنیم پشتیبانی','ltr')}${F('sticker_set','نام پک استیکر','ltr','یا از ربات یک استیکر از پک بفرست')}</div><label>متن خوش‌آمد</label><textarea data-k="welcome_text" id="s_welcome_text"></textarea>
+ ${S('stickers_on','ارسال استیکر با هر کلیک')}${S('sticker_cleanup','پاک کردن استیکر قبلی (چت تمیز)')}${S('maintenance','حالت تعمیر (ربات برای کاربران بسته)')}</div>
+ <button class="btn g" style="padding:12px 30px" onclick="saveAll()">💾 ذخیره همه</button>`;fill()};
+window.testip=async()=>{const r=await api('test-ip',{ip:$('#tip').value});$('#tipr').textContent=(r.blocked?'⛔️ '+r.blocked:'✅ مجاز')+' — '+r.lookup.map(x=>'AS'+x[0]+' '+x[1]).join(' | ')};
+V.pay=async()=>{$('#main').innerHTML=`<h1>💳 درگاه‌های پرداخت</h1>
+ <div class="card"><b>روش‌های فعال</b>${S('pay_card','💳 کارت به کارت (درگاه اختصاصی)')}${S('pay_tronado','🟠 ترونادو')}${S('pay_bep20','💵 تتر BEP20')}${S('pay_trc20','💵 تتر TRC20')}${S('pay_trx','🔺 ترون TRX')}${S('pay_ton','💎 تون‌کوین')}
+ <div class="row">${F('topup_presets','مبالغ آماده (تومان)','ltr')}${F('topup_min','حداقل شارژ','num')}${F('topup_max','حداکثر شارژ','num')}</div></div>
+ <div class="card"><b>💳 کارت‌ها</b> <span class="muted">(به نوبت نمایش داده می‌شوند)</span><div id="cards"></div><button class="btn" onclick="addCard()">➕ کارت</button><button class="btn g" onclick="saveCards()">ذخیره کارت‌ها</button>
+ <div class="row">${F('card_minutes','مهلت واریز (دقیقه)','num')}</div>${S('card_unique','مبلغ یکتا (چند تومان اضافه برای تطبیق راحت)')}${S('card_ask_phone','پرسیدن شماره موبایل')}</div>
+ <div class="card"><b>🟠 ترونادو</b><p class="muted">آدرس IPN: <code class="ltr" id="ipn"></code> — این دامین را به پشتیبانی ترونادو بده تا ثبت کند.</p><div class="row">${F('tronado_key','API Key','ltr')}${F('tronado_wallet','آدرس کیف پول ترون شما','ltr')}${F('tronado_sigkey','IpnSigningKey','ltr')}${F('tronado_wage','کارمزد از فروشنده (0 تا 100 درصد)','num')}</div></div>
+ <div class="card"><b>🪙 کیف پول‌های کریپتو</b><div class="row">${F('wallet_bep20','آدرس BEP20 (0x…)','ltr')}${F('wallet_tron','آدرس ترون (T…) برای TRX و TRC20','ltr')}${F('wallet_ton','آدرس TON','ltr')}</div>
+ <div class="row"><div><label>نرخ</label><select data-k="rate_mode" id="s_rate_mode"><option value="auto">خودکار (نوبیتکس)</option><option value="manual">دستی</option></select></div>${F('rate_usdt','نرخ دستی تتر','num')}${F('rate_trx','نرخ دستی ترون','num')}${F('rate_ton','نرخ دستی تون','num')}${F('crypto_markup','درصد اضافه روی نرخ','num')}</div>
+ <div class="row">${F('bsc_rpc','BSC RPC','ltr')}${F('trongrid_key','TronGrid API Key (اختیاری)','ltr')}${F('toncenter_key','Toncenter API Key (اختیاری)','ltr')}</div></div>
+ <button class="btn g" style="padding:12px 30px" onclick="saveAll()">💾 ذخیره همه</button>`;
+ const s=await fill();$('#ipn').textContent=s._ipn_url;window._cards=s.cards||[];drawCards()};
+function drawCards(){$('#cards').innerHTML=_cards.map((c,i)=>`<div class="row" style="align-items:end;border-bottom:1px solid var(--line);padding-bottom:8px"><div><label>شماره کارت</label><input class="ltr" value="${esc(c.number)}" onchange="_cards[${i}].number=this.value"></div><div><label>نام صاحب کارت</label><input value="${esc(c.holder)}" onchange="_cards[${i}].holder=this.value"></div><div><label>بانک</label><input value="${esc(c.bank||'')}" onchange="_cards[${i}].bank=this.value"></div><div><label class="sw" style="display:inline-block"><input type="checkbox" ${c.active!==false?'checked':''} onchange="_cards[${i}].active=this.checked"><span></span></label> <button class="btn r" onclick="_cards.splice(${i},1);drawCards()">حذف</button></div></div>`).join('')||'<p class=muted>کارتی ثبت نشده</p>'}
+window.addCard=()=>{_cards.push({number:'',holder:'',bank:'',active:true});drawCards()};
+window.saveCards=async()=>{await api('cards',{cards:_cards});toast('✅ کارت‌ها ذخیره شد')};
+V.bc=()=>{$('#main').innerHTML=`<h1>📣 پیام همگانی</h1><div class="card"><textarea id="bt" style="min-height:160px" placeholder="متن (HTML تلگرام مجاز)"></textarea><button class="btn g" onclick="bcs()">ارسال به همه</button></div>`};
+window.bcs=async()=>{if(!confirm('برای همه ارسال شود؟'))return;await api('broadcast',{text:$('#bt').value});toast('📣 در حال ارسال…')};
+V.app=async()=>{const s=await api('apk/status',{});$('#main').innerHTML=`<h1>📱 اپ اندروید</h1><div class="card"><p>وضعیت: ${s.building?'⏳ در حال ساخت ('+s.minutes+' دقیقه)':s.ready?'✅ آماده ('+(s.size/1048576).toFixed(1)+' MB)':'❌ ساخته نشده'}</p>${s.error?`<pre class="muted ltr" style="white-space:pre-wrap">${esc(s.error)}</pre>`:''}
+ <button class="btn g" onclick="api('apk/build',{}).then(()=>V.app())">🔨 ساخت / ساخت دوباره</button>${s.ready?'<a class="btn b" href="/apk">⬇️ دانلود APK</a>':''}<p class="muted">اپ روی همین سرور ساخته می‌شود (بار اول ۵ تا ۱۵ دقیقه) و برای ادمین‌ها در تلگرام فرستاده می‌شود. کاربران از دکمه «📱 اپلیکیشن اندروید» ربات دریافتش می‌کنند.</p></div>`;if(s.building)setTimeout(()=>cur=='app'&&V.app(),20000)};
+boot();
+</script>
+</body>
+</html>

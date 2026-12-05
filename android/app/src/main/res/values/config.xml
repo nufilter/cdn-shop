@@ -1,0 +1,4 @@
+<resources>
+    <!-- build_apk.sh آدرس سرور را این‌جا می‌گذارد -->
+    <string name="base_url"></string>
+</resources>

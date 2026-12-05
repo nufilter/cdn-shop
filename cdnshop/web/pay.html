@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>درگاه پرداخت</title>
+<style>@font-face{font-family:Vazirmatn;src:url(/static/fonts/Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
+<style>
+:root{--bg:#0b1020;--card:#121a33;--line:#24305a;--txt:#e8ecff;--mut:#97a3d1;--acc:#5b8cff;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:radial-gradient(1200px 600px at 100% -10%,#23336b 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#3b1f5e 0,transparent 55%),var(--bg);color:var(--txt);min-height:100vh;display:flex;justify-content:center;padding:18px}
+.wrap{width:100%;max-width:440px}
+.brand{display:flex;align-items:center;gap:10px;margin:6px 4px 16px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#5b8cff,#a855f7);display:grid;place-items:center;font-size:20px}
+.brand b{font-size:17px}.brand small{display:block;color:var(--mut);font-size:12px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;backdrop-filter:blur(6px)}
+.amount{display:flex;justify-content:space-between;align-items:center}
+.amount .v{font-size:26px;font-weight:800;letter-spacing:.5px}.amount .l{color:var(--mut);font-size:13px}
+.steps{display:flex;gap:6px;margin:14px 0 4px}.steps i{flex:1;height:5px;border-radius:5px;background:var(--line)}.steps i.on{background:linear-gradient(90deg,#5b8cff,#a855f7)}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 2px 6px}
+input{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#0d1430;color:var(--txt);font:inherit;font-size:16px;outline:none;transition:.2s}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,140,255,.2)}
+input.ltr{direction:ltr;text-align:center;letter-spacing:2px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;margin-top:16px;color:#fff;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 8px 20px rgba(34,197,94,.25)}
+.btn.blue{background:linear-gradient(135deg,#5b8cff,#3b5bdb);box-shadow:0 8px 20px rgba(91,140,255,.25)}
+.btn:disabled{opacity:.6}
+.bank{border-radius:18px;padding:18px;background:linear-gradient(135deg,#1e3a8a,#6d28d9);position:relative;overflow:hidden}
+.bank:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08);top:-90px;left:-60px}
+.bank .num{direction:ltr;font-size:20px;letter-spacing:1.5px;white-space:nowrap;font-weight:800;margin:14px 0 8px;text-align:center}
+.bank .h{display:flex;justify-content:space-between;font-size:13px;opacity:.9}
+.copy{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.pay-amt{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:#0d1430;border:1px dashed var(--warn)}
+.pay-amt b{font-size:20px}
+.note{font-size:12.5px;color:var(--mut);line-height:1.9}
+.timer{text-align:center;font-size:13px;color:var(--warn);margin-top:10px}
+.drop{border:1.5px dashed var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--mut);cursor:pointer;margin-top:12px}
+.drop img{max-width:100%;border-radius:10px;margin-top:8px}
+.msg{padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px;display:none}
+.msg.err{display:block;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4)}
+.done{text-align:center;padding:22px 10px}.done .ic{font-size:54px}.done h2{margin:8px 0}
+.ltrv{direction:ltr;unicode-bidi:plaintext}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin-top:6px}
+.secure{display:flex;gap:6px;align-items:center;justify-content:center;color:var(--mut);font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="logo">💳</div><div><b id="shop">درگاه پرداخت</b><small>پرداخت امن کارت به کارت</small></div></div>
+  <div class="card">
+    <div class="amount"><div><div class="l">مبلغ فاکتور <span id="inv"></span></div><div class="v" id="amt">—</div></div><div style="font-size:30px">🧾</div></div>
+    <div class="steps"><i id="s1"></i><i id="s2"></i><i id="s3"></i></div>
+  </div>
+  <div id="view"></div>
+  <div class="secure">🔒 اطلاعات شما فقط برای تطبیق واریز استفاده می‌شود</div>
+</div>
+<script>
+const token=location.pathname.split('/').pop();let inv=null,img=null,tm=null;
+const $=s=>document.querySelector(s);const fmt=n=>Number(n).toLocaleString('en-US');
+const fa=s=>String(s).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const en=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+async function api(p,b){const r=await fetch('/api/pay/'+token+p,b?{method:'POST',headers:{'Content-Type':'application/json','X-Req':'1'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error||'خطا');return j}
+function steps(n){['s1','s2','s3'].forEach((s,i)=>$('#'+s).classList.toggle('on',i<n))}
+function err(t){const m=$('#err');if(m){m.textContent=t;m.className='msg err'}}
+function luhn(c){let s=0,a=false;for(let i=c.length-1;i>=0;i--){let d=+c[i];if(a){d*=2;if(d>9)d-=9}s+=d;a=!a}return s%10==0}
+function grp(c){return c.replace(/(\d{4})(?=\d)/g,'$1-')}
+async function load(){try{inv=await api('')}catch(e){$('#view').innerHTML='<div class="card done"><div class="ic">⚠️</div><h2>فاکتور پیدا نشد</h2></div>';return}
+ $('#shop').textContent=inv.shop||'درگاه پرداخت';$('#inv').textContent='#'+inv.id;$('#amt').textContent=fmt(inv.amount)+' تومان';render()}
+function render(){clearInterval(tm);const v=$('#view');
+ if(inv.method!=='card'){steps(1);const d=inv.data||{};v.innerHTML=d.url?`<div class="card"><a class="btn blue" href="${d.url}">ادامه پرداخت در ترونادو</a></div>`:`<div class="card"><div class="note">شبکه: <b>${d.net||''}</b></div><label>آدرس</label><input class="ltr" readonly value="${d.address||''}"><label>مقدار دقیق</label><input class="ltr" readonly value="${d.qty||''} ${(d.coin||'').toUpperCase()}">${d.memo?`<label>میمو (اجباری)</label><input class="ltr" readonly value="${d.memo}">`:''}<div class="note" style="margin-top:12px">بعد از واریز، در ربات دکمه بررسی پرداخت را بزن.</div></div>`;return}
+ if(inv.status==='paid'){steps(3);v.innerHTML='<div class="card done"><div class="ic">✅</div><h2>پرداخت تأیید شد</h2><div class="note">کیف پولت شارژ شد؛ به ربات برگرد.</div>'+back()+'</div>';return}
+ if(inv.status==='review'){steps(3);v.innerHTML='<div class="card done"><div class="ic">🔎</div><h2>رسید دریافت شد</h2><div class="note">پرداخت در حال بررسی است و نتیجه در ربات اطلاع داده می‌شود.</div>'+back()+'</div>';setTimeout(()=>api('').then(j=>{inv=j;render()}),15000);return}
+ if(inv.status==='rejected'||inv.status==='expired'){steps(0);v.innerHTML='<div class="card done"><div class="ic">⌛️</div><h2>این فاکتور '+(inv.status==='rejected'?'رد شده':'منقضی شده')+'</h2><div class="note">از ربات یک فاکتور جدید بساز.</div>'+back()+'</div>';return}
+ if(inv.status==='pending'){steps(1);v.innerHTML=`<div class="card"><b>۱) مشخصات واریزکننده</b><div class="note">برای تطبیق سریع واریز، نام صاحب کارت و شماره کارتی که با آن پرداخت می‌کنی را وارد کن.</div>
+ <label>نام و نام خانوادگی صاحب کارت</label><input id="nm" autocomplete="cc-name" placeholder="مثلاً علی رضایی">
+ <label>شماره کارت پرداخت‌کننده</label><input id="cd" class="ltr" inputmode="numeric" autocomplete="cc-number" placeholder="6037-xxxx-xxxx-xxxx" maxlength="19">
+ ${inv.ask_phone?'<label>شماره موبایل</label><input id="ph" class="ltr" inputmode="numeric" placeholder="09xxxxxxxxx" maxlength="11">':''}
+ <div id="err" class="msg"></div><button class="btn" id="go">نمایش شماره کارت مقصد</button></div>`;
+  $('#cd').oninput=e=>{let c=en(e.target.value).replace(/\D/g,'').slice(0,16);e.target.value=grp(c)};
+  $('#go').onclick=async()=>{const name=$('#nm').value.trim(),card=en($('#cd').value).replace(/\D/g,'');
+   if(name.length<3)return err('نام را کامل بنویس');if(card.length!=16||!luhn(card))return err('شماره کارت معتبر نیست');
+   $('#go').disabled=true;try{inv=await api('/start',{name,card,phone:inv.ask_phone?en($('#ph').value):''});render()}catch(e){err(e.message);$('#go').disabled=false}};return}
+ if(inv.status==='card_shown'){steps(2);const c=inv.card||{};v.innerHTML=`<div class="card"><b>۲) واریز</b>
+ <div class="bank" style="margin-top:12px"><div class="h"><span>${c.bank||'بانک'}</span><span>💳</span></div><div class="num" id="cn">${grp(c.number||'')}</div><div class="h"><span>${c.holder||''}</span><button class="copy" id="cpc">کپی شماره کارت</button></div></div>
+ <div class="pay-amt"><div><div class="note">مبلغ قابل واریز (دقیقاً همین)</div><b>${fmt(inv.pay_amount)} تومان</b></div><button class="copy" style="background:#1f2a52" id="cpa">کپی مبلغ</button></div>
+ <div class="note" style="margin-top:8px">⚠️ لطفاً دقیقاً همین مبلغ را از همان کارتی که ثبت کردی واریز کن تا پرداختت سریع‌تر تأیید شود.</div>
+ <div class="timer" id="tmr"></div></div>
+ <div class="card"><b>۳) ارسال رسید</b><div class="drop" id="drop">📎 عکس رسید را انتخاب کن<input type="file" id="fl" accept="image/*" style="display:none"><div id="pv"></div></div>
+ <label>شماره پیگیری / مرجع (اختیاری)</label><input id="tr" class="ltr" inputmode="numeric">
+ <div id="err" class="msg"></div><button class="btn" id="snd">ثبت پرداخت</button></div>`;
+  const cp=(t,b)=>{navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent='کپی شد ✓';setTimeout(()=>b.textContent='کپی',1500)};
+  $('#cpc').onclick=e=>cp(c.number,e.target);$('#cpa').onclick=e=>cp(String(inv.pay_amount),e.target);
+  $('#drop').onclick=()=>$('#fl').click();
+  $('#fl').onchange=e=>{const f=e.target.files[0];if(!f)return;shrink(f).then(d=>{img=d;$('#pv').innerHTML='<img src="'+d+'">'})};
+  const t0=inv.expires*1000;tm=setInterval(()=>{const s=Math.max(0,Math.floor((t0-Date.now())/1000));$('#tmr').textContent=s?('⏱ زمان باقیمانده: '+fa(Math.floor(s/60))+':'+fa(String(s%60).padStart(2,'0'))):'⏱ زمان تمام شد؛ اگر واریز کرده‌ای رسید را بفرست'},1000);
+  $('#snd').onclick=async()=>{const tracking=en($('#tr').value);if(!img&&!tracking)return err('عکس رسید یا شماره پیگیری را وارد کن');
+   $('#snd').disabled=true;$('#snd').textContent='در حال ارسال…';try{inv=await api('/receipt',{tracking,image:img});render()}catch(e){err(e.message);$('#snd').disabled=false;$('#snd').textContent='ثبت پرداخت'}}}}
+function back(){return inv.bot?'<a class="btn blue" href="https://t.me/'+inv.bot+'">بازگشت به ربات</a>':''}
+function shrink(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1600,sc=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.85))};im.src=r.result};r.readAsDataURL(f)})}
+load();
+</script>
+</body>
+</html>
