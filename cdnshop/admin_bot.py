@@ -43,6 +43,7 @@ def stats_text():
 
 def menu(uid):
     bot.show(uid, stats_text(), kb(
+        [B("💳 درگاه‌های پرداخت", "adm:gw", "success")],
         [B("🧾 رسیدهای در انتظار", "adm:pays", "success"), B("🎫 تیکت‌ها", "adm:tks", "primary")],
         [B("🔑 اکانت‌های فستلی/AWS", "adm:acc", "primary")],
         [B("➕ توکن فستلی", "adm:addf", "success"), B("➕ کلید AWS", "adm:adda", "success")],
@@ -129,6 +130,8 @@ def route(uid, p, q):
                         kb([B("🔙", "adm")]))
     if a == "set":
         return settings_menu(uid, p[2] if len(p) > 2 else None)
+    if a == "gw":
+        return gateways(uid, p[2:])
     if a == "web":
         if not config.PUBLIC_URL:
             return tg.send(uid, "PUBLIC_URL تنظیم نشده؛ با IP سرور و پورت 8090 وارد شو.")
@@ -329,6 +332,57 @@ def on_state(uid, state, sd, m, text, photo):
         db.set("stickers_on", True)
         n = len(tg.sticker_ids())
         return tg.send(uid, f"🎭 پک <code>{E(name)}</code> ثبت شد ({n} استیکر).")
+    if state == "adm_card":
+        cards = list(db.get("cards") or [])
+        added, bad = 0, []
+        for line in text.splitlines():
+            parts = [x.strip() for x in line.replace("،", "|").split("|")]
+            num = db.to_en(parts[0]).replace("-", "").replace(" ", "")
+            if not (num.isdigit() and len(num) == 16):
+                if line.strip():
+                    bad.append(line.strip()[:30])
+                continue
+            cards.append({"number": num, "holder": parts[1] if len(parts) > 1 else "",
+                          "bank": parts[2] if len(parts) > 2 else "", "active": True})
+            added += 1
+        db.set("cards", cards)
+        if added:
+            db.set("pay_card", True)
+        tg.send(uid, f"✅ {added} کارت اضافه شد" + (f"\n❌ نامعتبر: {', '.join(bad)}" if bad else ""))
+        return gateways(uid, ["cards"])
+    if state == "adm_gwset":
+        k = sd["key"]
+        v = text.strip()
+        if v == "-":
+            v = ""
+        if k == "tronado_wage":
+            v = db.to_en(v)
+            if not v.isdigit() or int(v) > 100:
+                return tg.send(uid, "عدد ۰ تا ۱۰۰ بفرست.")
+            v = int(v)
+        elif k in ("rate_usdt", "rate_trx", "rate_ton"):
+            v = db.to_en(v).replace(",", "")
+            if not v.isdigit():
+                return tg.send(uid, "عدد (تومان) بفرست.")
+            v = int(v)
+        elif k == "wallet_bep20" and v and not (v.startswith("0x") and len(v) == 42):
+            return tg.send(uid, "آدرس BEP20 باید 0x… و ۴۲ کاراکتر باشد.")
+        elif k == "wallet_tron" and v:
+            try:
+                payments.tron_hex(v)
+            except Exception:
+                return tg.send(uid, "آدرس ترون نامعتبر است (باید با T شروع شود).")
+        db.set(k, v)
+        tg.delete(uid, m["message_id"])
+        auto = {"wallet_bep20": "pay_bep20", "wallet_ton": "pay_ton"}
+        if v and k in auto:
+            db.set(auto[k], True)
+        if v and k == "wallet_tron":
+            db.set("pay_trx", True)
+            db.set("pay_trc20", True)
+        if k in ("tronado_key", "tronado_wallet") and db.get("tronado_key") and db.get("tronado_wallet"):
+            db.set("pay_tronado", True)
+        return gateways(uid, [sd.get("back", "")])
     if state == "adm_set":
         k = sd["key"]
         typ = SETTINGS_EDIT[k][1]
@@ -337,3 +391,102 @@ def on_state(uid, state, sd, m, text, photo):
             return tg.send(uid, "عدد نبود.")
         db.set(k, typ(v) if typ is int else ("" if v == "-" else v))
         return settings_menu(uid)
+
+
+# ------------------------------------------------------------------ درگاه‌های پرداخت (داخل ربات)
+GW_KEYS = {
+    "tronado_key": "API Key ترونادو", "tronado_wallet": "آدرس کیف پول ترون (برای دریافت از ترونادو)",
+    "tronado_sigkey": "IpnSigningKey ترونادو", "tronado_wage": "درصد کارمزد از فروشنده (۰ تا ۱۰۰)",
+    "wallet_bep20": "آدرس کیف پول BEP20 (تتر)", "wallet_tron": "آدرس کیف پول ترون (TRX و تتر TRC20)",
+    "wallet_ton": "آدرس کیف پول TON", "rate_usdt": "نرخ دستی تتر (تومان)", "rate_trx": "نرخ دستی ترون (تومان)",
+    "rate_ton": "نرخ دستی تون (تومان)",
+}
+SECRET = {"tronado_key", "tronado_sigkey"}
+
+
+def _val(k):
+    v = db.get(k)
+    if not v and v != 0:
+        return "❌ خالی"
+    v = str(v)
+    return ("••••" + v[-4:]) if k in SECRET else v
+
+
+def gateways(uid, p):
+    a = p[0] if p else ""
+    if a == "tog" and len(p) > 1 and p[1] in payments.SETTING.values():
+        db.set(p[1], not db.get(p[1]))
+        a = ""
+    if a == "set" and len(p) > 1 and p[1] in GW_KEYS:
+        db.set_state(uid, "adm_gwset", {"key": p[1], "back": p[2] if len(p) > 2 else ""})
+        return bot.show(uid, f"✍️ <b>{GW_KEYS[p[1]]}</b>\nفعلی: <code>{E(_val(p[1]))}</code>\n\nمقدار جدید را بفرست (برای پاک کردن: -)",
+                        kb([B("🔙", "adm:gw:" + (p[2] if len(p) > 2 else ""))]))
+    if a == "cards":
+        cards = db.get("cards") or []
+        if len(p) > 2 and p[1] in ("t", "d") and p[2].isdigit() and int(p[2]) < len(cards):
+            i = int(p[2])
+            if p[1] == "t":
+                cards[i]["active"] = not cards[i].get("active", True)
+            else:
+                cards.pop(i)
+            db.set("cards", cards)
+        rows = []
+        for i, c in enumerate(cards):
+            on = c.get("active", True)
+            rows.append([B(f"{'🟢' if on else '⚪️'} {c['number'][:4]}…{c['number'][-4:]} {c.get('holder', '')[:14]}",
+                           f"adm:gw:cards:t:{i}", "success" if on else None),
+                         B("🗑", f"adm:gw:cards:d:{i}", "danger")])
+        return bot.show(uid, "💳 <b>کارت‌های واریز</b>\nبه نوبت به مشتری‌ها نشان داده می‌شوند. روی کارت بزنی فعال/غیرفعال می‌شود.",
+                        kb(*rows, [B("➕ افزودن کارت", "adm:gw:addcard", "success")], [B("🔙", "adm:gw")]))
+    if a == "addcard":
+        db.set_state(uid, "adm_card")
+        return bot.show(uid, "➕ کارت را این‌طوری بفرست (هر خط یک کارت):\n\n"
+                             "<code>6037991234567890 | محمد احمدی | ملی</code>\n\nشماره کارت | نام صاحب کارت | بانک",
+                        kb([B("🔙", "adm:gw:cards")]))
+    if a == "tr":
+        ipn = f"{config.PUBLIC_URL}/ipn/tronado"
+        t = ("🟠 <b>ترونادو</b>\n\n"
+             f"API Key: <code>{E(_val('tronado_key'))}</code>\n"
+             f"کیف پول ترون: <code>{E(_val('tronado_wallet'))}</code>\n"
+             f"IpnSigningKey: <code>{E(_val('tronado_sigkey'))}</code>\n"
+             f"کارمزد از فروشنده: {db.get('tronado_wage') or 0}%\n\n"
+             f"📮 آدرس IPN (به پشتیبانی ترونادو بده تا دامینش را ثبت کنند):\n<code>{ipn}</code>\n"
+             + ("" if ipn.startswith("https") else "\n⚠️ ترونادو HTTPS می‌خواهد؛ با «cdnshop-update --reconfigure» دامین بده."))
+        return bot.show(uid, t, kb([B("🔑 API Key", "adm:gw:set:tronado_key:tr", "primary"),
+                                    B("👛 کیف پول", "adm:gw:set:tronado_wallet:tr", "primary")],
+                                   [B("✍️ IpnSigningKey", "adm:gw:set:tronado_sigkey:tr", "primary"),
+                                    B("٪ کارمزد", "adm:gw:set:tronado_wage:tr")],
+                                   [B("🔙", "adm:gw")]))
+    if a == "cr":
+        if len(p) > 1 and p[1] == "rate":
+            db.set("rate_mode", "manual" if db.get("rate_mode") != "manual" else "auto")
+        r = payments.rates()
+        t = ("🪙 <b>کیف پول‌های کریپتو</b>\n\n"
+             f"💵 BEP20: <code>{E(_val('wallet_bep20'))}</code>\n"
+             f"🔺 ترون (TRX + TRC20): <code>{E(_val('wallet_tron'))}</code>\n"
+             f"💎 TON: <code>{E(_val('wallet_ton'))}</code>\n\n"
+             f"نرخ: <b>{'دستی' if db.get('rate_mode') == 'manual' else 'خودکار از نوبیتکس'}</b>\n"
+             + "\n".join(f"• {k.upper()}: {v:,.0f} تومان" for k, v in r.items() if v))
+        rows = [[B("💵 آدرس BEP20", "adm:gw:set:wallet_bep20:cr", "primary")],
+                [B("🔺 آدرس ترون", "adm:gw:set:wallet_tron:cr", "primary"),
+                 B("💎 آدرس TON", "adm:gw:set:wallet_ton:cr", "primary")],
+                [B(f"نرخ: {'دستی' if db.get('rate_mode') == 'manual' else 'خودکار'} (تغییر)", "adm:gw:cr:rate")]]
+        if db.get("rate_mode") == "manual":
+            rows.append([B("USDT", "adm:gw:set:rate_usdt:cr"), B("TRX", "adm:gw:set:rate_trx:cr"),
+                         B("TON", "adm:gw:set:rate_ton:cr")])
+        return bot.show(uid, t, kb(*rows, [B("🔙", "adm:gw")]))
+    # صفحه اصلی درگاه‌ها
+    ready = set(payments.enabled_methods())
+    lines, tog = [], []
+    for m, key in payments.SETTING.items():
+        on = bool(db.get(key))
+        st = "✅ فعال" if m in ready else ("⚠️ روشن ولی تنظیم نشده" if on else "❌ خاموش")
+        lines.append(f"{payments.METHODS[m]['title']}: {st}")
+        tog.append(B(f"{'✅' if on else '❌'} {payments.METHODS[m]['title'].split(' ', 1)[1]}", f"adm:gw:tog:{key}",
+                     "success" if on else "danger"))
+    rows = [tog[i:i + 2] for i in range(0, len(tog), 2)]
+    bot.show(uid, "💳 <b>درگاه‌های پرداخت</b>\n\n" + "\n".join(lines) +
+             "\n\nبرای هر روش اول اطلاعاتش را وارد کن؛ بعد خودکار روشن می‌شود.",
+             kb([B("💳 کارت‌ها (کارت به کارت)", "adm:gw:cards", "primary")],
+                [B("🟠 ترونادو", "adm:gw:tr", "primary"), B("🪙 کیف پول‌های کریپتو", "adm:gw:cr", "primary")],
+                *rows, [B("🔙", "adm")]))
